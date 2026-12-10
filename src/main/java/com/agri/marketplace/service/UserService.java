@@ -1,25 +1,63 @@
+
 package com.agri.marketplace.service;
 
 import java.util.Optional;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.agri.marketplace.dto.request.RegisterRequest;
 import com.agri.marketplace.entity.User;
+import com.agri.marketplace.entity.UserRole;
 import com.agri.marketplace.repository.UserRepository;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
-      this.userRepository = userRepository;
+    public UserService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
-    
+
     public Optional<User> findByEmail(String email) {
-      return userRepository.findByEmail(email);
+        return userRepository.findByEmail(email);
     }
-    
-    
+
+    public boolean emailExists(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    public User registerUser(RegisterRequest request) {
+
+        if (emailExists(request.getEmail())) {
+            throw new IllegalArgumentException("Email is already registered.");
+        }
+
+        if (request.getRole() == null
+                || request.getRole() == UserRole.ADMIN) {
+            throw new IllegalArgumentException(
+                    "You can only register as a buyer or seller."
+            );
+        }
+
+        User user = new User();
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setPhoneNumber(request.getPhoneNumber());
+        user.setPasswordHash(
+                passwordEncoder.encode(request.getPassword())
+        );
+        user.setRole(request.getRole());
+
+        return userRepository.save(user);
+    }
 
 }
