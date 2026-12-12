@@ -12,57 +12,71 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-  @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<ErrorResponse> handleValidationErrors(
-      MethodArgumentNotValidException exception) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationErrors(
+            MethodArgumentNotValidException exception) {
 
-    List<String> messages = exception.getBindingResult()
-        .getFieldErrors()
-        .stream()
-        .map(error -> error.getDefaultMessage())
-        .toList();
+        List<String> messages = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getDefaultMessage())
+                .toList();
 
-    ErrorResponse response = new ErrorResponse(
-        HttpStatus.BAD_REQUEST.value(),
-        "Validation Failed",
-        messages);
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation Failed",
+                messages);
 
-    return ResponseEntity
-        .status(HttpStatus.BAD_REQUEST)
-        .body(response);
-  }
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
 
-  @ExceptionHandler(EmailAlreadyExistsException.class)
-  public ResponseEntity<ErrorResponse> handleEmailAlreadyExists(
-      EmailAlreadyExistsException exception) {
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleEmailAlreadyExists(
+            EmailAlreadyExistsException exception) {
 
-    ErrorResponse response = new ErrorResponse(
-        HttpStatus.CONFLICT.value(),
-        "Conflict",
-        List.of(exception.getMessage()));
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                List.of(exception.getMessage()));
 
-    return ResponseEntity
-        .status(HttpStatus.CONFLICT)
-        .body(response);
-  }
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
 
-  @ExceptionHandler(InvalidRegistrationRoleException.class)
-  public ResponseEntity<ErrorResponse> handleInvalidRegistrationRole(
-      InvalidRegistrationRoleException exception) {
+    @ExceptionHandler(InvalidRegistrationRoleException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRegistrationRole(
+            InvalidRegistrationRoleException exception) {
 
-    ErrorResponse response = new ErrorResponse(
-        HttpStatus.BAD_REQUEST.value(),
-        "Invalid Registration Role",
-        List.of(exception.getMessage()));
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Invalid Registration Role",
+                List.of(exception.getMessage()));
 
-    return ResponseEntity
-        .status(HttpStatus.BAD_REQUEST)
-        .body(response);
-  }
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
 
-  public record ErrorResponse(
-      int status,
-      String error,
-      List<String> messages) {
-  }
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(
+            InvalidCredentialsException exception) {
+
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Unauthorized",
+                List.of(exception.getMessage()));
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
+
+    public record ErrorResponse(
+            int status,
+            String error,
+            List<String> messages) {
+    }
 }

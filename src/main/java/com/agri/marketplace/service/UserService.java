@@ -6,10 +6,12 @@ import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.agri.marketplace.dto.request.LoginRequest;
 import com.agri.marketplace.dto.request.RegisterRequest;
 import com.agri.marketplace.entity.User;
 import com.agri.marketplace.entity.UserRole;
 import com.agri.marketplace.exception.EmailAlreadyExistsException;
+import com.agri.marketplace.exception.InvalidCredentialsException;
 import com.agri.marketplace.exception.InvalidRegistrationRoleException;
 import com.agri.marketplace.repository.UserRepository;
 
@@ -18,12 +20,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public Optional<User> findByEmail(String email) {
@@ -57,5 +62,21 @@ public class UserService {
         user.setRole(request.getRole());
 
         return userRepository.save(user);
+    }
+
+    public String loginUser(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new InvalidCredentialsException(
+                        "Invalid email or password."));
+
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                user.getPasswordHash())) {
+            throw new InvalidCredentialsException(
+                    "Invalid email or password.");
+        }
+
+        return jwtService.generateToken(user);
     }
 }

@@ -19,6 +19,13 @@ target/
 *.iml
 *.ipr
 
+# Environment variables and secrets
+.env
+!.env.example
+
+
+
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
