@@ -3,13 +3,34 @@ package com.agri.marketplace.dto.request;
 
 import com.agri.marketplace.entity.UserRole;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 public class RegisterRequest {
 
+    @NotBlank(message = "First name is required.")
+    @Size(max = 50, message = "First name cannot exceed 50 characters.")
     private String firstName;
+
+    @NotBlank(message = "Last name is required.")
+    @Size(max = 50, message = "Last name cannot exceed 50 characters.")
     private String lastName;
+
+    @NotBlank(message = "Email is required.")
+    @Email(message = "Please provide a valid email address.")
     private String email;
+
+    @NotBlank(message = "Phone number is required.")
+    @Size(max = 20, message = "Phone number cannot exceed 20 characters.")
     private String phoneNumber;
+
+    @NotBlank(message = "Password is required.")
+    @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters.")
     private String password;
+
+    @NotNull(message = "Please select an account role.")
     private UserRole role;
 
     public RegisterRequest() {

@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import com.agri.marketplace.dto.request.RegisterRequest;
 import com.agri.marketplace.entity.User;
 import com.agri.marketplace.entity.UserRole;
+import com.agri.marketplace.exception.EmailAlreadyExistsException;
+import com.agri.marketplace.exception.InvalidRegistrationRoleException;
 import com.agri.marketplace.repository.UserRepository;
 
 @Service
@@ -19,8 +21,7 @@ public class UserService {
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
-    ) {
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -36,14 +37,13 @@ public class UserService {
     public User registerUser(RegisterRequest request) {
 
         if (emailExists(request.getEmail())) {
-            throw new IllegalArgumentException("Email is already registered.");
+            throw new EmailAlreadyExistsException(
+                    "Email is already registered.");
         }
 
-        if (request.getRole() == null
-                || request.getRole() == UserRole.ADMIN) {
-            throw new IllegalArgumentException(
-                    "You can only register as a buyer or seller."
-            );
+        if (request.getRole() == UserRole.ADMIN) {
+            throw new InvalidRegistrationRoleException(
+                    "You can only register as a buyer or seller.");
         }
 
         User user = new User();
@@ -53,11 +53,9 @@ public class UserService {
         user.setEmail(request.getEmail());
         user.setPhoneNumber(request.getPhoneNumber());
         user.setPasswordHash(
-                passwordEncoder.encode(request.getPassword())
-        );
+                passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
 
         return userRepository.save(user);
     }
-
 }
