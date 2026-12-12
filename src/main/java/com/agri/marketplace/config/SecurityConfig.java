@@ -28,6 +28,7 @@ public class SecurityConfig {
 
                         // Public health endpoint
                         .requestMatchers("/api/health").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
 
                         // Public registration endpoint
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
